@@ -1,0 +1,966 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Army Ammunition Reference Guide</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@300;400;500;600&display=swap');
+
+  :root {
+    --bg-primary: #0d1117;
+    --bg-secondary: #161b22;
+    --bg-card: #1c2230;
+    --bg-card-hover: #222a3a;
+    --border: #2d3748;
+    --border-bright: #3a4a64;
+    --amber: #e6a817;
+    --amber-dim: #a07510;
+    --amber-glow: rgba(230,168,23,0.12);
+    --green: #3fb950;
+    --green-dim: #238636;
+    --red: #f85149;
+    --blue: #58a6ff;
+    --blue-dim: #1f6feb;
+    --text-primary: #e6edf3;
+    --text-secondary: #8b949e;
+    --text-muted: #484f58;
+    --tag-bg: #1e2d40;
+    --tag-border: #2a3f5a;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'IBM Plex Sans', sans-serif;
+    background: var(--bg-primary);
+    color: var(--text-primary);
+    min-height: 100vh;
+    line-height: 1.6;
+  }
+
+  /* SCANLINE OVERLAY */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background: repeating-linear-gradient(
+      0deg,
+      transparent,
+      transparent 2px,
+      rgba(0,0,0,0.03) 2px,
+      rgba(0,0,0,0.03) 4px
+    );
+    pointer-events: none;
+    z-index: 9999;
+  }
+
+  /* HEADER */
+  .header {
+    background: linear-gradient(135deg, #0a0f1a 0%, #0d1520 50%, #0a1219 100%);
+    border-bottom: 1px solid var(--border);
+    padding: 0 24px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 4px 32px rgba(0,0,0,0.5);
+  }
+  .header-inner {
+    max-width: 1400px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    padding: 14px 0;
+  }
+  .header-emblem {
+    width: 44px;
+    height: 44px;
+    background: linear-gradient(135deg, var(--amber) 0%, var(--amber-dim) 100%);
+    clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    flex-shrink: 0;
+  }
+  .header-title {
+    flex: 1;
+  }
+  .header-title h1 {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--amber);
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+  }
+  .header-title p {
+    font-size: 11px;
+    color: var(--text-muted);
+    letter-spacing: 0.08em;
+    font-family: 'IBM Plex Mono', monospace;
+  }
+  .header-badge {
+    background: rgba(248,81,73,0.15);
+    border: 1px solid rgba(248,81,73,0.3);
+    color: var(--red);
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    font-weight: 600;
+    padding: 3px 10px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+
+  /* LAYOUT */
+  .layout {
+    max-width: 1400px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 260px 1fr;
+    gap: 0;
+    min-height: calc(100vh - 73px);
+  }
+
+  /* SIDEBAR */
+  .sidebar {
+    border-right: 1px solid var(--border);
+    padding: 20px 0;
+    position: sticky;
+    top: 73px;
+    height: calc(100vh - 73px);
+    overflow-y: auto;
+    background: var(--bg-secondary);
+  }
+  .sidebar::-webkit-scrollbar { width: 4px; }
+  .sidebar::-webkit-scrollbar-track { background: transparent; }
+  .sidebar::-webkit-scrollbar-thumb { background: var(--border-bright); border-radius: 2px; }
+
+  .sidebar-section {
+    padding: 0 16px;
+    margin-bottom: 8px;
+  }
+  .sidebar-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 9px;
+    font-weight: 600;
+    color: var(--text-muted);
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    padding: 8px 8px 4px;
+  }
+  .cat-btn {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    padding: 7px 8px;
+    background: none;
+    border: none;
+    color: var(--text-secondary);
+    font-family: 'IBM Plex Sans', sans-serif;
+    font-size: 12px;
+    text-align: left;
+    cursor: pointer;
+    border-radius: 4px;
+    transition: all 0.15s;
+  }
+  .cat-btn:hover {
+    background: var(--bg-card-hover);
+    color: var(--text-primary);
+  }
+  .cat-btn.active {
+    background: var(--amber-glow);
+    color: var(--amber);
+    border-left: 2px solid var(--amber);
+    padding-left: 6px;
+  }
+  .cat-btn .cat-count {
+    margin-left: auto;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    color: var(--text-muted);
+    background: var(--bg-primary);
+    padding: 1px 6px;
+    border-radius: 10px;
+  }
+  .cat-btn.active .cat-count { background: rgba(230,168,23,0.2); color: var(--amber); }
+
+  /* MAIN */
+  .main {
+    padding: 24px 28px;
+    overflow-y: auto;
+  }
+
+  /* SEARCH */
+  .search-bar {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: var(--bg-card);
+    border: 1px solid var(--border-bright);
+    border-radius: 6px;
+    padding: 0 16px;
+    margin-bottom: 20px;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  .search-bar:focus-within {
+    border-color: var(--amber-dim);
+    box-shadow: 0 0 0 3px rgba(230,168,23,0.1);
+  }
+  .search-icon {
+    color: var(--text-muted);
+    font-size: 16px;
+    flex-shrink: 0;
+  }
+  .search-input {
+    flex: 1;
+    background: none;
+    border: none;
+    outline: none;
+    color: var(--text-primary);
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 14px;
+    padding: 14px 0;
+    letter-spacing: 0.04em;
+  }
+  .search-input::placeholder { color: var(--text-muted); letter-spacing: 0.08em; }
+  .search-clear {
+    background: none;
+    border: none;
+    color: var(--text-muted);
+    cursor: pointer;
+    font-size: 18px;
+    padding: 4px;
+    display: none;
+  }
+  .search-clear.visible { display: block; }
+  .search-meta {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    color: var(--text-muted);
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+  .search-meta .result-count { color: var(--amber); }
+  .search-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 20px;
+  }
+  .search-tag {
+    background: var(--tag-bg);
+    border: 1px solid var(--tag-border);
+    color: var(--blue);
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    padding: 3px 10px;
+    border-radius: 3px;
+    cursor: pointer;
+    transition: all 0.15s;
+    letter-spacing: 0.06em;
+  }
+  .search-tag:hover { background: rgba(88,166,255,0.15); border-color: var(--blue); color: #79b8ff; }
+
+  /* CATEGORY HEADER */
+  .category-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 16px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--border);
+  }
+  .category-title {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--amber);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+  .category-divider { flex: 1; height: 1px; background: var(--border); }
+  .category-tag {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    color: var(--text-muted);
+    background: var(--bg-secondary);
+    border: 1px solid var(--border);
+    padding: 2px 8px;
+    border-radius: 2px;
+  }
+
+  /* REFERENCE GRID */
+  .ref-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+    gap: 10px;
+    margin-bottom: 32px;
+  }
+
+  /* REF CARD */
+  .ref-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 14px 16px;
+    transition: all 0.2s;
+    cursor: default;
+    position: relative;
+    overflow: hidden;
+  }
+  .ref-card::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 3px;
+    background: transparent;
+    transition: background 0.2s;
+  }
+  .ref-card:hover {
+    background: var(--bg-card-hover);
+    border-color: var(--border-bright);
+    transform: translateY(-1px);
+    box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+  }
+  .ref-card:hover::before { background: var(--amber-dim); }
+  .ref-card.highlight {
+    border-color: rgba(230,168,23,0.3);
+    background: rgba(230,168,23,0.04);
+  }
+  .ref-card.highlight::before { background: var(--amber); }
+
+  .ref-id {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--amber);
+    letter-spacing: 0.08em;
+    margin-bottom: 4px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .ref-id .type-badge {
+    font-size: 9px;
+    padding: 1px 5px;
+    border-radius: 2px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+  }
+  .type-ar { background: rgba(63,185,80,0.15); color: var(--green); border: 1px solid rgba(63,185,80,0.3); }
+  .type-tm { background: rgba(88,166,255,0.15); color: var(--blue); border: 1px solid rgba(88,166,255,0.3); }
+  .type-da { background: rgba(230,168,23,0.15); color: var(--amber); border: 1px solid rgba(230,168,23,0.3); }
+  .type-dod { background: rgba(248,81,73,0.15); color: var(--red); border: 1px solid rgba(248,81,73,0.3); }
+  .type-mil { background: rgba(160,117,16,0.2); color: #d4a017; border: 1px solid rgba(160,117,16,0.3); }
+  .type-sb { background: rgba(130,80,255,0.15); color: #a78bfa; border: 1px solid rgba(130,80,255,0.3); }
+  .type-amc { background: rgba(45,212,191,0.15); color: #2dd4bf; border: 1px solid rgba(45,212,191,0.3); }
+  .type-other { background: rgba(139,148,158,0.15); color: var(--text-secondary); border: 1px solid var(--border); }
+
+  .ref-title {
+    font-size: 13px;
+    color: var(--text-primary);
+    line-height: 1.45;
+    margin-bottom: 10px;
+  }
+  .ref-title mark {
+    background: rgba(230,168,23,0.25);
+    color: var(--amber);
+    border-radius: 2px;
+    padding: 0 2px;
+  }
+
+  .ref-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .ref-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    flex: 1;
+  }
+  .ref-tag {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 9px;
+    color: var(--text-muted);
+    background: rgba(30,45,64,0.5);
+    border: 1px solid var(--border);
+    padding: 1px 6px;
+    border-radius: 2px;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+  .ref-links {
+    display: flex;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+  .ref-link {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 10px;
+    font-weight: 600;
+    color: var(--blue);
+    text-decoration: none;
+    background: rgba(88,166,255,0.1);
+    border: 1px solid rgba(88,166,255,0.25);
+    padding: 3px 8px;
+    border-radius: 3px;
+    letter-spacing: 0.06em;
+    transition: all 0.15s;
+    white-space: nowrap;
+  }
+  .ref-link:hover {
+    background: rgba(88,166,255,0.2);
+    border-color: var(--blue);
+    color: #79b8ff;
+    text-decoration: none;
+  }
+
+  /* GROUP SECTION */
+  .group-section { margin-bottom: 28px; }
+
+  /* NO RESULTS */
+  .no-results {
+    text-align: center;
+    padding: 80px 40px;
+    color: var(--text-muted);
+  }
+  .no-results .icon { font-size: 48px; margin-bottom: 16px; }
+  .no-results h3 { font-family: 'IBM Plex Mono', monospace; font-size: 14px; color: var(--text-secondary); margin-bottom: 8px; }
+  .no-results p { font-size: 13px; }
+
+  /* DISCLAIMER */
+  .disclaimer {
+    background: rgba(248,81,73,0.06);
+    border: 1px solid rgba(248,81,73,0.2);
+    border-left: 3px solid var(--red);
+    padding: 10px 14px;
+    margin-bottom: 20px;
+    border-radius: 0 4px 4px 0;
+    font-size: 12px;
+    color: var(--text-secondary);
+  }
+  .disclaimer strong { color: var(--red); font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.1em; display: block; margin-bottom: 3px; }
+
+  /* STATS BAR */
+  .stats-bar {
+    display: flex;
+    gap: 20px;
+    margin-bottom: 20px;
+    padding: 10px 16px;
+    background: var(--bg-secondary);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    flex-wrap: wrap;
+  }
+  .stat {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+  }
+  .stat-num { color: var(--amber); font-weight: 600; font-size: 16px; }
+  .stat-label { color: var(--text-muted); font-size: 10px; text-transform: uppercase; letter-spacing: 0.1em; }
+
+  /* SCROLLBAR */
+  .main::-webkit-scrollbar { width: 6px; }
+  .main::-webkit-scrollbar-track { background: transparent; }
+  .main::-webkit-scrollbar-thumb { background: var(--border-bright); border-radius: 3px; }
+
+  @media (max-width: 900px) {
+    .layout { grid-template-columns: 1fr; }
+    .sidebar { display: none; }
+    .ref-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="header-inner">
+    <div class="header-emblem">⬡</div>
+    <div class="header-title">
+      <h1>Army Ammunition Reference Guide</h1>
+      <p>QASAS // UNCLASSIFIED / SBU // Knowledge Management Tool</p>
+    </div>
+    <div class="header-badge">⚠ Not for Citation in Work Statements</div>
+  </div>
+</header>
+
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-section">
+      <div class="sidebar-label">Browse by Category</div>
+      <button class="cat-btn active" onclick="filterCategory('all')" id="cat-all">
+        All References <span class="cat-count" id="count-all">0</span>
+      </button>
+    </div>
+    <div class="sidebar-section" id="cat-list"></div>
+    <div class="sidebar-section" style="margin-top:16px;">
+      <div class="sidebar-label">Filter by Doc Type</div>
+      <div id="type-filters"></div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="disclaimer">
+      <strong>⚠ NOTICE</strong>
+      This reference guide is not intended to be all-inclusive and is for guidance only. This guidebook cannot be cited as a requirement in work statements. Links to official publication sites provided for convenience — CAC login may be required for restricted references.
+    </div>
+
+    <div class="search-bar">
+      <span class="search-icon">🔍</span>
+      <input type="text" class="search-input" id="searchInput" placeholder="Search by keyword, document number, topic..." autocomplete="off" spellcheck="false">
+      <button class="search-clear" id="clearBtn" onclick="clearSearch()">✕</button>
+    </div>
+
+    <div class="search-tags" id="quickTags">
+      <span style="font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--text-muted);letter-spacing:0.08em;align-self:center;">QUICK SEARCH:</span>
+    </div>
+
+    <div class="stats-bar" id="statsBar">
+      <div class="stat"><span class="stat-num" id="stat-total">0</span><span class="stat-label">Total References</span></div>
+      <div class="stat"><span class="stat-num" id="stat-cats">0</span><span class="stat-label">Categories</span></div>
+      <div class="stat"><span class="stat-num" id="stat-showing">0</span><span class="stat-label">Showing</span></div>
+    </div>
+
+    <div class="search-meta" id="searchMeta"></div>
+    <div id="results"></div>
+  </main>
+</div>
+
+<script>
+const DATA = [
+  // ── ABBREVIATIONS ──
+  {id:"AR 25-30",title:"Army Publishing Program — Authorized Abbreviations, Brevity Codes, and Acronyms",cat:"Abbreviations",tags:["abbreviations","acronyms","brevity codes","AR"],links:[{label:"APD",url:"https://armypubs.army.mil/ProductMaps/PubForm/ActiveInactiveRescSearch.aspx"}],keywords:"abbreviations acronyms brevity codes ar25-30 publishing program supersedes ar 25-52"},
+  {id:"DOD Dictionary",title:"DOD Dictionary of Military Terms",cat:"Abbreviations",tags:["DOD","military terms","definitions"],links:[{label:"JCS",url:"https://www.jcs.mil/Doctrine/DOD-Terminology/"}],keywords:"dod dictionary military terms definitions jcs joint"},
+  {id:"AAP-6",title:"NATO Glossary of Terms and Definitions 2019",cat:"Abbreviations",tags:["NATO","glossary","definitions"],links:[{label:"NATO DB",url:"https://nso.nato.int/nso/nsdd/_CommonList.html"}],keywords:"nato glossary terms definitions aap-6 standardization"},
+
+  // ── ACCOUNTABILITY ──
+  {id:"AR 735-5",title:"Policies and Procedures for Property Accountability",cat:"Accountability",tags:["accountability","property","AR"],links:[{label:"APD",url:"https://armypubs.army.mil/ProductMaps/PubForm/ActiveInactiveRescSearch.aspx"}],keywords:"property accountability policies procedures ar735-5"},
+  {id:"DA PAM 710-2-2",title:"Supply Support Activity Supply System: Manual Procedures",cat:"Accountability",tags:["supply","SSA","DA PAM"],links:[{label:"APD",url:"https://armypubs.army.mil/ProductMaps/PubForm/ActiveInactiveRescSearch.aspx"}],keywords:"supply support activity manual procedures da pam 710"},
+
+  // ── AIR FORCE ──
+  {id:"GACP",title:"Global Ammunition Control Point (GACP) — Air Force",cat:"Air Force",tags:["Air Force","GACP","ammunition control"],links:[{label:"GACP",url:"https://www.my.af.mil/ammoprod/wm/"}],keywords:"global ammunition control point gacp air force usaf"},
+  {id:"T.O. 00-5-1",title:"Air Force Technical Order System",cat:"Air Force",tags:["Air Force","T.O.","technical order"],links:[{label:"Tinker AFB",url:"https://www.tinker.af.mil/Home/Technical-Orders/"}],keywords:"air force technical order system to 00-5-1 tinker afb"},
+  {id:"T.O. 00-5-18",title:"USAF Technical Order Numbering System",cat:"Air Force",tags:["Air Force","T.O.","numbering"],links:[{label:"Tinker AFB",url:"https://www.tinker.af.mil/Home/Technical-Orders/"}],keywords:"usaf technical order numbering system to 00-5-18"},
+
+  // ── AMMUNITION DATA CARDS ──
+  {id:"MIL-STD-1168",title:"Ammunition Lot Numbering and Ammunition Data Cards",cat:"Ammunition Data Cards",tags:["lot numbering","data cards","MIL-STD"],links:[{label:"ASSIST",url:"https://quicksearch.dla.mil/"}],keywords:"ammunition lot numbering data cards mil-std-1168 adc milstd"},
+  {id:"ADC (MHP)",title:"Ammunition Data Card (ADC) — Online Access",cat:"Ammunition Data Cards",tags:["ADC","MHP","data card"],links:[{label:"MHP",url:"https://mhp.redstone.army.mil/"}],keywords:"ammunition data card adc mhp munitions history program online"},
+
+  // ── AMMUNITION DATA SHEETS ──
+  {id:"TM 43-0001-27",title:"Army Ammunition Data Sheets for Small Caliber Ammunition",cat:"Ammunition Data Sheets",tags:["small caliber","data sheets","TM"],links:[{label:"ETM",url:"https://ent.ldac.army.mil/etmapp/#/etm/search"}],keywords:"small caliber ammunition data sheets tm 43-0001-27 fsc 1305"},
+  {id:"TM 43-0001-28",title:"Army Ammunition Data Sheets for Artillery Ammunition",cat:"Ammunition Data Sheets",tags:["artillery","data sheets","TM"],links:[{label:"ETM",url:"https://ent.ldac.army.mil/etmapp/#/etm/search"}],keywords:"artillery ammunition data sheets tm 43-0001-28"},
+  {id:"TM 43-0001-28-3",title:"Data Sheets for Guns, Howitzers, and Mortars Interoperable Ammunition",cat:"Ammunition Data Sheets",tags:["artillery","howitzer","mortar","TM"],links:[{label:"ETM",url:"https://ent.ldac.army.mil/etmapp/#/etm/search"}],keywords:"guns howitzers mortars interoperable ammunition data sheets"},
+  {id:"TM 43-0001-29",title:"Army Ammunition Data Sheets for Grenades",cat:"Ammunition Data Sheets",tags:["grenades","data sheets","TM"],links:[{label:"ETM",url:"https://ent.ldac.army.mil/etmapp/#/etm/search"}],keywords:"grenades ammunition data sheets tm 43-0001-29"},
+  {id:"TM 43-0001-30",title:"Army Ammunition Data Sheets for Rockets Systems and Rocket Fuzes",cat:"Ammunition Data Sheets",tags:["rockets","fuzes","data sheets","TM"],links:[{label:"ETM",url:"https://ent.ldac.army.mil/etmapp/#/etm/search"}],keywords:"rockets systems fuzes data sheets tm 43-0001-30 fsc 1340"},
+  {id:"TM 43-0001-36",title:"Army Ammunition Data Sheets for Land Mines",cat:"Ammunition Data Sheets",tags:["land mines","data sheets","TM"],links:[{label:"ETM",url:"https://ent.ldac.army.mil/etmapp/#/etm/search"}],keywords:"land mines ammunition data sheets tm 43-0001-36"},
+  {id:"TM 43-0001-37",title:"Army Ammunition Data Sheets for Military Pyrotechnics",cat:"Ammunition Data Sheets",tags:["pyrotechnics","data sheets","TM"],links:[{label:"ETM",url:"https://ent.ldac.army.mil/etmapp/#/etm/search"}],keywords:"pyrotechnics military data sheets tm 43-0001-37"},
+  {id:"TM 43-0001-38",title:"Army Ammunition Data Sheets for Demolition Materials",cat:"Ammunition Data Sheets",tags:["demolition","data sheets","TM"],links:[{label:"ETM",url:"https://ent.ldac.army.mil/etmapp/#/etm/search"}],keywords:"demolition materials data sheets tm 43-0001-38"},
+  {id:"TM 43-0001-39",title:"Army Ammunition Data Sheets for CADs/PADs FSC 1377",cat:"Ammunition Data Sheets",tags:["CAD","PAD","FSC 1377","TM"],links:[{label:"ETM",url:"https://ent.ldac.army.mil/etmapp/#/etm/search"}],keywords:"cads pads fsc 1377 cartridge actuated propellant actuated devices data sheets tm 43-0001-39"},
+  {id:"TM 43-0001-47",title:"Army Equipment Data Sheets, Ammunition Peculiar Equipment",cat:"Ammunition Data Sheets",tags:["APE","peculiar equipment","TM"],links:[{label:"ETM",url:"https://ent.ldac.army.mil/etmapp/#/etm/search"}],keywords:"ammunition peculiar equipment ape data sheets tm 43-0001-47"},
+  {id:"TM 43-0001-61",title:"Army Ammunition Data Sheets Remote Munitions (FSC 1346)",cat:"Ammunition Data Sheets",tags:["remote munitions","FSC 1346","TM"],links:[{label:"ETM",url:"https://ent.ldac.army.mil/etmapp/#/etm/search"}],keywords:"remote munitions fsc 1346 data sheets tm 43-0001-61"},
+  {id:"TM 43-0001-26-1",title:"Army Equipment Data Sheets for Chemical Defense Equipment",cat:"Ammunition Data Sheets",tags:["chemical defense","TM"],links:[{label:"ETM",url:"https://ent.ldac.army.mil/etmapp/#/etm/search"}],keywords:"chemical defense equipment data sheets tm 43-0001-26-1"},
+  {id:"TM 43-0001-26-2",title:"Army Equipment Data Sheets for Chemical Weapons and Munitions",cat:"Ammunition Data Sheets",tags:["chemical weapons","TM"],links:[{label:"ETM",url:"https://ent.ldac.army.mil/etmapp/#/etm/search"}],keywords:"chemical weapons munitions data sheets tm 43-0001-26-2"},
+
+  // ── AMMUNITION FACILITIES ──
+  {id:"DoD 5100.76-M",title:"Physical Security of Sensitive Conventional Arms, Ammunition, and Explosives",cat:"Ammunition Facilities",tags:["physical security","AA&E","DOD"],links:[{label:"ESD",url:"https://www.esd.whs.mil/DD/"}],keywords:"physical security sensitive conventional arms ammunition explosives dod 5100.76-m"},
+  {id:"AR 740-1",title:"Storage and Supply Activity Operations",cat:"Ammunition Facilities",tags:["storage","supply","AR"],links:[{label:"APD",url:"https://armypubs.army.mil/ProductMaps/PubForm/ActiveInactiveRescSearch.aspx"}],keywords:"storage supply activity operations ar740-1"},
+  {id:"DA PAM 385-64",title:"Ammunition and Explosives Safety Standards",cat:"Ammunition Facilities",tags:["safety","explosives","DA PAM"],links:[{label:"APD",url:"https://armypubs.army.mil/ProductMaps/PubForm/ActiveInactiveRescSearch.aspx"}],keywords:"ammunition explosives safety standards da pam 385-64"},
+  {id:"TB 5-4200-200-10",title:"Hand Portable Fire Extinguishers Approved for Users",cat:"Ammunition Facilities",tags:["fire extinguisher","TB"],links:[{label:"ETM",url:"https://ent.ldac.army.mil/etmapp/#/etm/search"}],keywords:"hand portable fire extinguishers approved tb 5-4200-200-10"},
+  {id:"Yellow Book",title:"Hazard Classification of Military Explosives and Munitions",cat:"Ammunition Facilities",tags:["hazard classification","Yellow Book"],links:[{label:"COP",url:"https://www.dau.edu/cop/ammo/Pages/Default.aspx"},{label:"App",url:"http://www.dactces.org/index.php?option=com_content&view=article&id=428&Itemid=126"}],keywords:"yellow book hazard classification military explosives munitions jhcs"},
+  {id:"JHCS",title:"Joint Hazard Classification System (JHCS) — Online",cat:"Ammunition Facilities",tags:["JHCS","hazard classification"],links:[{label:"MHP",url:"https://mhp.redstone.army.mil/"}],keywords:"joint hazard classification system jhcs mhp online"},
+
+  // ── AMMUNITION GENERAL ──
+  {id:"TM 9-1300-200",title:"Ammunition General (rescinded 26 Mar 2021 — copy on milSuite Rev 3Oct69 w/ch5)",cat:"Ammunition General",tags:["general","TM","rescinded"],links:[{label:"APD",url:"https://armypubs.army.mil/ProductMaps/PubForm/ActiveInactiveRescSearch.aspx"},{label:"milSuite",url:"https://www.milsuite.mil/book/docs/DOC-651096"}],keywords:"ammunition general tm 9-1300-200 rescinded milsuite"},
+  {id:"TM 9-1300-214",title:"Military Explosives (rescinded 22 Jun 2016 — copy on milSuite Rev 20Sept84 w/ch4)",cat:"Ammunition General",tags:["military explosives","TM","rescinded"],links:[{label:"APD",url:"https://armypubs.army.mil/ProductMaps/PubForm/ActiveInactiveRescSearch.aspx"},{label:"milSuite",url:"https://www.milsuite.mil/book/docs/DOC-651097"}],keywords:"military explosives tm 9-1300-214 rescinded milsuite"},
+
+  // ── AMMUNITION MANAGEMENT CAREER ──
+  {id:"AR 700-28",title:"Ammunition Management",cat:"Ammunition Management Career",tags:["career","management","AR"],links:[{label:"APD",url:"https://armypubs.army.mil/ProductMaps/PubForm/ActiveInactiveRescSearch.aspx"}],keywords:"ammunition management ar 700-28 career cp-33"},
+  {id:"CP-33",title:"Career Program 33 — Ammunition Management Career Program",cat:"Ammunition Management Career",tags:["CP-33","career program"],links:[{label:"ACT",url:"https://actnow.army.mil/communities/community/civilian-cp33"}],keywords:"career program 33 cp33 ammunition management civilian"},
+  {id:"GoArmyEd",title:"GoArmyEd — Career Program Training",cat:"Ammunition Management Career",tags:["training","GoArmyEd","education"],links:[{label:"GoArmyEd",url:"https://www.goarmyed.com/"}],keywords:"goarmyed career program training education army civilian"},
+
+  // ── AMMUNITION PECULIAR EQUIPMENT ──
+  {id:"AR 700-20",title:"Ammunition Peculiar Equipment (APE)",cat:"Ammunition Peculiar Equipment",tags:["APE","AR"],links:[{label:"APD",url:"https://armypubs.army.mil/ProductMaps/PubForm/ActiveInactiveRescSearch.aspx"}],keywords:"ammunition peculiar equipment ape ar 700-20"},
+  {id:"APE Catalog",title:"Ammunition Peculiar Equipment Catalog — Web Based",cat:"Ammunition Peculiar Equipment",tags:["APE","catalog","web"],links:[{label:"APE Online",url:"https://prod.jmc.army.mil/Apems3_CATALOG/"}],keywords:"ammunition peculiar equipment catalog web based ape online jmc"},
+
+  // ── AREA INSPECTIONS ──
+  {id:"DA PAM 742-1",title:"Ammunition Surveillance Procedures",cat:"Area Inspections / Surveillance",tags:["surveillance","inspection","DA PAM"],links:[{label:"APD",url:"https://armypubs.army.mil/ProductMaps/PubForm/ActiveInactiveRescSearch.aspx"}],keywords:"ammunition surveillance procedures da pam 742-1 inspection area"},
+
+  // ── ARTILLERY ──
+  {id:"TM 9-1300-251-20&P",title:"Maintenance Manual for Artillery Ammunition",cat:"Artillery",tags:["artillery","maintenance","TM"],links:[{label:"ETM",url:"https://ent.ldac.army.mil/etmapp/#/etm/search"}],keywords:"maintenance manual artillery ammunition tm 9-1300-251"},
+  {id:"TM 9-3305",title:"Principles of Artillery Weapons",cat:"Artillery",tags:["artillery","principles","TM"],links:[{label:"ETM",url:"https://ent.ldac.army.mil/etmapp/#/etm/search"}],keywords:"principles artillery weapons tm 9-3305"},
+
+  // ── BASIC LOAD ──
+  {id:"ATP 4-35",title:"Munition Operations and Distribution Techniques (supersedes FM 4-30.10)",cat:"Basic Load",tags:["basic load","distribution","ATP"],links:[{label:"APD",url:"https://armypubs.army.mil/ProductMaps/PubForm/ActiveInactiveRescSearch.aspx"},{label:"Wiki",url:"https://www.milsuite.mil/wiki/ATP:4-35_Munitions_Operations_and_Distribution_Techniques"}],keywords:"munition operations distribution techniques atp 4-35 basic load fm 4-30.10"},
+  {id:"AR 710-2",title:"Supply Policy Below the National Level",cat:"Basic Load",tags:["supply policy","AR"],links:[{label:"APD",url:"https://armypubs.army.mil/ProductMaps/PubForm/ActiveInactiveRescSearch.aspx"}],keywords:"supply policy below national level ar 710-2 basic load"},
+
+  // ── CAD & PAD ──
+  {id:"TM 9-1377-200-20",title:"Unit Maintenance Manual for Cartridges, Cartridge Actuated Devices, and Propellant Actuated Devices",cat:"CAD & PAD",tags:["CAD","PAD","cartridge","TM"],links:[{label:"ETM",url:"https://ent.ldac.army.mil/etmapp/#/etm/search"}],keywords:"cartridge actuated devices propellant actuated devices cad pad unit maintenance tm 9-1377-200"},
+
+  // ── CALIBRATION ──
+  {id:"AR 750-43",title:"Test, Measurement, and Diagnostic Equipment — Calibration",cat:"Calibration",tags:["calibration","TMDE","AR"],links:[{label:"APD",url:"https://armypubs.army.mil/ProductMaps/PubForm/ActiveInactiveRescSearch.aspx"}],keywords:"test measurement diagnostic equipment calibration tmde ar 750-43"},
+  {id:"TB 43-0142",title:"Safety Inspection and Testing of Lifting Devices",cat:"Calibration",tags:["lifting devices","safety","TB"],links:[{label:"ETM",url:"https://ent.ldac.army.mil/etmapp/#/etm/search"}],keywords:"safety inspection testing lifting devices tb 43-0142 forklift crane"},
+  {id:"TB 43-180",title:"Calibration and Repair Requirements for the Maintenance of Army Material",cat:"Calibration",tags:["calibration","repair","TB"],links:[{label:"ETM",url:"https://ent.ldac.army.mil/etmapp/#/etm/search"}],keywords:"calibration repair requirements maintenance army material tb 43-180"},
+  {id:"TB 750-25",title:"Army TMDE Calibration and Repair Support Program",cat:"Calibration",tags:["TMDE","calibration","TB"],links:[{label:"ETM",url:"https://ent.ldac.army.mil/etmapp/#/etm/search"}],keywords:"tmde calibration repair support program tb 750-25 maintenance"},
+  {id:"ISO-10012",title:"Requirements for Measurement Processes and Measuring Equipment",cat:"Calibration",tags:["ISO","measurement","calibration"],links:[{label:"IHS",url:"https://login.ihserc.com/cgi-bin/ihslogin?username=materiel09command&password=IHS2010"}],keywords:"iso 10012 requirements measurement processes measuring equipment calibration"},
+
+  // ── CHEMICAL ──
+  {id:"AR 50-6",title:"Chemical Surety — Nuclear and Chemical Weapons and Material",cat:"Chemical",tags:["chemical surety","AR","safety"],links:[{label:"APD",url:"https://armypubs.army.mil/ProductMaps/PubForm/ActiveInactiveRescSearch.aspx"}],keywords:"chemical surety nuclear weapons material ar 50-6"},
+  {id:"AR 385-10",title:"The Army Safety Program",cat:"Chemical",tags:["safety program","AR"],links:[{label:"APD",url:"https://armypubs.army.mil/ProductMaps/PubForm/ActiveInactiveRescSearch.aspx"}],keywords:"army safety program ar 385-10"},
+  {id:"DA Pam 40-8",title:"Occupational Health Guidelines for Nerve Agents GB, GD and VX",cat:"Chemical",tags:["occupational health","nerve agents","DA PAM"],links:[{label:"APD",url:"https://armypubs.army.mil/ProductMaps/PubForm/ActiveInactiveRescSearch.aspx"}],keywords:"occupational health nerve agents gb gd vx da pam 40-8"},
+  {id:"DA Pam 40-173",title:"Occupational Health Guidelines for Mustard Agents H, HD, and HT",cat:"Chemical",tags:["occupational health","mustard agent","DA PAM"],links:[{label:"APD",url:"https://armypubs.army.mil/ProductMaps/PubForm/ActiveInactiveRescSearch.aspx"}],keywords:"occupational health mustard agents h hd ht da pam 40-173"},
+  {id:"DA Pam 385-61",title:"Toxic Chemical Agent Safety Standards",cat:"Chemical",tags:["toxic chemical","safety standards","DA PAM"],links:[{label:"APD",url:"https://armypubs.army.mil/ProductMaps/PubForm/ActiveInactiveRescSearch.aspx"}],keywords:"toxic chemical agent safety standards da pam 385-61"},
+  {id:"ATP 3-11.32",title:"Multi-service Tactics for CBRN Passive Defense (supersedes FM 3-11.4 & FM 3-11.5)",cat:"Chemical",tags:["CBRN","defense","ATP"],links:[{label:"APD",url:"https://armypubs.army.mil/ProductMaps/PubForm/ActiveInactiveRescSearch.aspx"}],keywords:"cbrn chemical biological radiological nuclear passive defense atp 3-11.32 fm 3-11.4"},
+
+  // ── DEMILITARIZATION ──
+  {id:"TM 9-1300-277",title:"General Instructions for DEMIL/Disposal of Conventional Munitions (Rescinded — request from LOGSA)",cat:"Demilitarization / Disposal",tags:["DEMIL","disposal","TM","rescinded"],links:[{label:"ETM",url:"https://ent.ldac.army.mil/etmapp/#/etm/search"}],keywords:"demil disposal conventional munitions general instructions tm 9-1300-277 demilitarization rescinded"},
+  {id:"DoDM 4160.28 V3",title:"Defense Demilitarization: Procedural Guidance",cat:"Demilitarization / Disposal",tags:["demilitarization","DOD","disposal"],links:[{label:"ESD",url:"http://www.dtic.mil/whs/directives"}],keywords:"defense demilitarization procedural guidance dodm 4160.28 disposal"},
+  {id:"SB 755-1",title:"Ammo Disposition of Used Packing Material and Certain Ammo Components",cat:"Demilitarization / Disposal",tags:["packing material","disposal","SB"],links:[{label:"APD",url:"https://armypubs.army.mil/ProductMaps/PubForm/ActiveInactiveRescSearch.aspx"}],keywords:"disposition used packing material ammunition components sb 755-1 disposal demil"},
+
+  // ── DEMOLITION ──
+  {id:"TM 43-0001-38",title:"Army Ammunition Data Sheets for Demolition Materials",cat:"Demolition Material",tags:["demolition","TM"],links:[{label:"ETM",url:"https://ent.ldac.army.mil/etmapp/#/etm/search"}],keywords:"demolition materials ammunition data sheets tm 43-0001-38"},
+  {id:"TM 9-1375-213-12",title:"Operators and Organizational Maintenance Manual — Demolition Materials",cat:"Demolition Material",tags:["demolition","maintenance","TM"],links:[{label:"ETM",url:"https://ent.ldac.army.mil/etmapp/#/etm/search"}],keywords:"demolition materials operators organizational maintenance tm 9-1375-213-12"},
+  {id:"TM 3-34.82",title:"Explosives and Demolitions (supersedes FM 3-34.214)",cat:"Demolition Material",tags:["demolition","explosives","TM"],links:[{label:"APD",url:"https://armypubs.army.mil/ProductMaps/PubForm/ActiveInactiveRescSearch.aspx"}],keywords:"explosives demolitions tm 3-34.82 fm 3-34.214"},
+
+  // ── EOD ──
+  {id:"AR 75-14",title:"Inter-Service Responsibilities for Explosive Ordnance Disposal",cat:"Explosive Ordnance Disposal",tags:["EOD","AR"],links:[{label:"APD",url:"https://armypubs.army.mil/ProductMaps/PubForm/ActiveInactiveRescSearch.aspx"}],keywords:"inter-service responsibilities explosive ordnance disposal eod ar 75-14"},
+  {id:"AR 75-15",title:"Policy for Explosive Ordnance Disposal",cat:"Explosive Ordnance Disposal",tags:["EOD","policy","AR"],links:[{label:"APD",url:"https://armypubs.army.mil/ProductMaps/PubForm/ActiveInactiveRescSearch.aspx"}],keywords:"policy explosive ordnance disposal eod ar 75-15"},
+
+  // ── GRENADES ──
+  {id:"TM 9-1330-200-12",title:"Operator's and Unit Maintenance Manual for Grenades",cat:"Grenades",tags:["grenades","maintenance","TM"],links:[{label:"ETM",url:"https://ent.ldac.army.mil/etmapp/#/etm/search"}],keywords:"grenades operators unit maintenance tm 9-1330-200-12"},
+  {id:"TM 9-1330-200-34",title:"General Support Maintenance Manual for Grenades",cat:"Grenades",tags:["grenades","maintenance","TM"],links:[{label:"ETM",url:"https://ent.ldac.army.mil/etmapp/#/etm/search"}],keywords:"grenades general support maintenance tm 9-1330-200-34"},
+  {id:"TM 43-0001-29",title:"Army Ammunition Data Sheets for Grenades",cat:"Grenades",tags:["grenades","data sheets","TM"],links:[{label:"ETM",url:"https://ent.ldac.army.mil/etmapp/#/etm/search"}],keywords:"army ammunition data sheets grenades tm 43-0001-29"},
+  {id:"TC 3-23.30",title:"Grenades and Pyrotechnic Signals",cat:"Grenades",tags:["grenades","pyrotechnics","TC"],links:[{label:"APD",url:"https://armypubs.army.mil/ProductMaps/PubForm/ActiveInactiveRescSearch.aspx"}],keywords:"grenades pyrotechnic signals tc 3-23.30"},
+
+  // ── GUIDED MISSILES: ATACMS ──
+  {id:"TM 9-1410-644-40&P",title:"Army TACMS Guided Missile and Launching Assembly Maintenance — IETM EM 0184",cat:"Guided Missiles — ATACMS",tags:["ATACMS","TACMS","guided missile","TM","IETM"],links:[{label:"ETM",url:"https://ent.ldac.army.mil/etmapp/#/etm/search"}],keywords:"army tacms guided missile launching assembly gmla maintenance ietm em 0184 atacms"},
+  {id:"SB 742-1427-92-014",title:"Ammunition Surveillance Procedures for Army TACMS GMLA",cat:"Guided Missiles — ATACMS",tags:["ATACMS","TACMS","surveillance","SB"],links:[{label:"ETM",url:"https://ent.ldac.army.mil/etmapp/#/etm/search"}],keywords:"ammunition surveillance tacms gmla guided missile launching assembly sb 742-1427-92-014 m39 m39a1"},
+
+  // ── GUIDED MISSILES: GMLRS/MLRS ──
+  {id:"SB 742-1340-92-012",title:"GMLRS Ammunition Surveillance Procedures — Rocket Pod 298MM",cat:"Guided Missiles — GMLRS/MLRS",tags:["GMLRS","MLRS","rocket pod","SB"],links:[{label:"ETM",url:"https://ent.ldac.army.mil/etmapp/#/etm/search"}],keywords:"gmlrs ammunition surveillance rocket pod 298mm sb 742-1340-92-012 dpicm unitary"},
+  {id:"SB 742-1340-92-011",title:"MLRS Ammunition Surveillance Procedure — Rocket Pod 298MM",cat:"Guided Missiles — GMLRS/MLRS",tags:["MLRS","rocket pod","SB"],links:[{label:"ETM",url:"https://ent.ldac.army.mil/etmapp/#/etm/search"}],keywords:"mlrs ammunition surveillance rocket pod 298mm sb 742-1340-92-011 m26 m28"},
+
+  // ── GUIDED MISSILES: HELLFIRE ──
+  {id:"SB 742-1410-92-011",title:"Ammunition Surveillance Procedure for Hellfire and Hellfire Longbow AGM-114 Series",cat:"Guided Missiles — HELLFIRE",tags:["Hellfire","AGM-114","surveillance","SB"],links:[{label:"ETM",url:"https://ent.ldac.army.mil/etmapp/#/etm/search"}],keywords:"hellfire hellfire longbow agm-114 surveillance sb 742-1410-92-011 longbow modular missile"},
+  {id:"TM 9-1425-475-23&P",title:"Maintenance Manual for Hellfire Modular Missile System Launcher",cat:"Guided Missiles — HELLFIRE",tags:["Hellfire","launcher","TM"],links:[{label:"ETM",url:"https://ent.ldac.army.mil/etmapp/#/etm/search"}],keywords:"hellfire modular missile system launcher maintenance tm 9-1425-475"},
+
+  // ── GUIDED MISSILES: JAVELIN ──
+  {id:"SB 742-1427-92-002",title:"Ammunition Surveillance Procedures for Javelin FGM-148 Series",cat:"Guided Missiles — JAVELIN",tags:["Javelin","FGM-148","surveillance","SB"],links:[{label:"ETM",url:"https://ent.ldac.army.mil/etmapp/#/etm/search"}],keywords:"javelin surface attack guided missile fgm-148 surveillance sb 742-1427-92-002"},
+  {id:"TM 9-1427-687-23",title:"Maintenance Manual for Javelin Surface Attack Guided Missile — IETM EM 0183",cat:"Guided Missiles — JAVELIN",tags:["Javelin","maintenance","IETM","TM"],links:[{label:"ETM",url:"https://ent.ldac.army.mil/etmapp/#/etm/search"}],keywords:"javelin surface attack guided missile maintenance ietm em 0183 tm 9-1427-687"},
+
+  // ── GUIDED MISSILES: PATRIOT ──
+  {id:"TM 9-1430-1600-14&P",title:"Patriot Air Defense System Configuration 3 — IETM EM 0197",cat:"Guided Missiles — PATRIOT",tags:["Patriot","MIM-104","IETM","TM"],links:[{label:"ETM",url:"https://ent.ldac.army.mil/etmapp/#/etm/search"}],keywords:"patriot air defense guided missile mim-104 ietm em 0197 configuration 3"},
+  {id:"SB 742-1410-92-009",title:"Ammunition Surveillance Procedure for Patriot MIM-104 Series",cat:"Guided Missiles — PATRIOT",tags:["Patriot","MIM-104","surveillance","SB"],links:[{label:"ETM",url:"https://ent.ldac.army.mil/etmapp/#/etm/search"}],keywords:"patriot mim-104 surveillance procedure sb 742-1410-92-009"},
+
+  // ── GUIDED MISSILES: THAAD ──
+  {id:"SB 742-1427-92-003",title:"Ammunition Surveillance Procedures for THAAD MIM-401",cat:"Guided Missiles — THAAD",tags:["THAAD","MIM-401","surveillance","SB"],links:[{label:"ETM",url:"https://ent.ldac.army.mil/etmapp/#/etm/search"}],keywords:"thaad terminal high altitude area defense mim-401 surveillance sb 742-1427-92-003"},
+  {id:"TM 9-1430-610-13&P",title:"Operator and Field Maintenance Manual for THAAD — IETM EM 0315",cat:"Guided Missiles — THAAD",tags:["THAAD","maintenance","IETM","TM"],links:[{label:"ETM",url:"https://ent.ldac.army.mil/etmapp/#/etm/search"}],keywords:"thaad operator field maintenance manual ietm em 0315 tm 9-1430-610"},
+
+  // ── HAZARD CLASSIFICATION / INTERIM ──
+  {id:"TB 700-2",title:"DoD Ammunition and Explosives Hazard Classification Procedures",cat:"Hazard Classification",tags:["hazard classification","TB","DOD"],links:[{label:"ETM",url:"https://ent.ldac.army.mil/etmapp/#/etm/search"}],keywords:"dod ammunition explosives hazard classification procedures tb 700-2"},
+  {id:"49CFR 173.56",title:"New Explosives — Definition and Procedures for Classification and Approval (Interim HC)",cat:"Hazard Classification",tags:["CFR","explosives","classification"],links:[{label:"eCFR",url:"http://www.ecfr.gov"}],keywords:"new explosives classification approval 49cfr 173.56 interim hazard"},
+
+  // ── INVENTORY MANAGEMENT ──
+  {id:"AR 700-19",title:"U.S. Army Munitions Reporting Systems",cat:"Inventory Management",tags:["munitions reporting","inventory","AR"],links:[{label:"APD",url:"https://armypubs.army.mil/ProductMaps/PubForm/ActiveInactiveRescSearch.aspx"}],keywords:"army munitions reporting systems ar 700-19 inventory"},
+  {id:"AR 740-26",title:"Physical Inventory Control",cat:"Inventory Management",tags:["inventory control","AR"],links:[{label:"APD",url:"https://armypubs.army.mil/ProductMaps/PubForm/ActiveInactiveRescSearch.aspx"}],keywords:"physical inventory control ar 740-26"},
+  {id:"DA Pam 700-16",title:"The Army Ammunition Management System",cat:"Inventory Management",tags:["ammunition management","DA PAM"],links:[{label:"APD",url:"https://armypubs.army.mil/ProductMaps/PubForm/ActiveInactiveRescSearch.aspx"}],keywords:"army ammunition management system da pam 700-16 inventory"},
+
+  // ── LIGHTNING PROTECTION ──
+  {id:"NFPA 780",title:"Standard for the Installation of Lightning Protection Systems",cat:"Lightning Protection",tags:["lightning","NFPA","safety"],links:[{label:"IHS",url:"https://login.ihserc.com/cgi-bin/ihslogin?username=materiel09command&password=IHS2010"}],keywords:"nfpa 780 lightning protection systems installation standard"},
+
+  // ── LOT NUMBERING ──
+  {id:"MIL-STD-1168C",title:"Ammunition Lot Numbering and Ammunition Data Card",cat:"Lot Numbering",tags:["lot numbering","MIL-STD"],links:[{label:"ASSIST",url:"https://quicksearch.dla.mil/"}],keywords:"ammunition lot numbering data card mil-std-1168c milstd"},
+  {id:"MIL-HDBK-1461A",title:"Ammunition Manufacturers and Their Symbols",cat:"Lot Numbering",tags:["manufacturers","symbols","MIL-HDBK"],links:[{label:"ASSIST",url:"https://quicksearch.dla.mil/"}],keywords:"ammunition manufacturers symbols mil-hdbk-1461a lot numbering"},
+
+  // ── MALFUNCTIONS ──
+  {id:"AR 75-1",title:"Malfunctions Involving Ammunition and Explosives",cat:"Malfunctions",tags:["malfunction","report","AR"],links:[{label:"APD",url:"https://armypubs.army.mil/ProductMaps/PubForm/ActiveInactiveRescSearch.aspx"}],keywords:"malfunctions involving ammunition explosives ar 75-1 report investigation"},
+  {id:"TB 9-1300-385",title:"Suspensions/Restrictions — Available from MHP under Notices",cat:"Malfunctions",tags:["suspensions","restrictions","TB","MHP"],links:[{label:"MHP",url:"https://mhp.redstone.army.mil/"}],keywords:"suspensions restrictions tb 9-1300-385 mhp notices"},
+  {id:"NAVSUP P-801",title:"Ammunition Unserviceable, Suspended, and Limited Use (Navy)",cat:"Malfunctions",tags:["Navy","unserviceable","suspended","NAVSUP"],links:[{label:"NLL",url:"https://nll.navsup.navy.mil/default.cfm"}],keywords:"navy ammunition unserviceable suspended limited use navsup p-801"},
+
+  // ── PHYSICAL SECURITY ──
+  {id:"AR 190-11",title:"Physical Security of Arms, Ammunition, and Explosives",cat:"Physical Security",tags:["physical security","AA&E","AR"],links:[{label:"APD",url:"https://armypubs.army.mil/ProductMaps/PubForm/ActiveInactiveRescSearch.aspx"}],keywords:"physical security arms ammunition explosives ar 190-11 aae"},
+  {id:"AR 190-13",title:"The Army Physical Security Program",cat:"Physical Security",tags:["physical security","program","AR"],links:[{label:"APD",url:"https://armypubs.army.mil/ProductMaps/PubForm/ActiveInactiveRescSearch.aspx"}],keywords:"army physical security program ar 190-13"},
+
+  // ── PROPELLANT ──
+  {id:"Propellant Mgmt Guide",title:"Propellant Management Guide (6th Edition June 2014)",cat:"Propellant",tags:["propellant","guide"],links:[{label:"JMC QAS",url:"https://jmc.aep.army.mil/mlrc/QA/QAS/QAsurveillance/Policies%20%20Procedures/PMG%20%206th%20Edition%20June%202014.pdf#search=propellant%20management%20guide"}],keywords:"propellant management guide 6th edition 2014 jmc qas"},
+  {id:"Propellant ID Manual",title:"Propellant Identification Manual",cat:"Propellant",tags:["propellant","identification"],links:[{label:"milSuite",url:"https://www.milsuite.mil/book/docs/DOC-674627"}],keywords:"propellant identification manual milsuite"},
+
+  // ── PYROTECHNICS ──
+  {id:"TM 43-0001-37",title:"Army Ammunition Data Sheets for Military Pyrotechnics",cat:"Pyrotechnics",tags:["pyrotechnics","data sheets","TM"],links:[{label:"ETM",url:"https://ent.ldac.army.mil/etmapp/#/etm/search"}],keywords:"military pyrotechnics data sheets tm 43-0001-37"},
+  {id:"TM 9-1370-206-10",title:"Operator's Manual for Pyrotechnic Signals",cat:"Pyrotechnics",tags:["pyrotechnic signals","operator","TM"],links:[{label:"ETM",url:"https://ent.ldac.army.mil/etmapp/#/etm/search"}],keywords:"pyrotechnic signals operator manual tm 9-1370-206-10"},
+  {id:"TM 9-1370-207-10",title:"Operator's Manual for Pyrotechnic Simulators",cat:"Pyrotechnics",tags:["simulators","pyrotechnic","TM"],links:[{label:"ETM",url:"https://ent.ldac.army.mil/etmapp/#/etm/search"}],keywords:"pyrotechnic simulators operator manual tm 9-1370-207-10"},
+
+  // ── QASAS ──
+  {id:"AR 702-12",title:"Quality Assurance Specialist (Ammunition Surveillance) — QASAS",cat:"QASAS Career Program",tags:["QASAS","CP-20","career","AR"],links:[{label:"APD",url:"https://armypubs.army.mil/ProductMaps/PubForm/ActiveInactiveRescSearch.aspx"}],keywords:"quality assurance specialist ammunition surveillance qasas ar 702-12 cp-20 career program"},
+  {id:"CP-20",title:"QASAS Career Program — CP-20 Community (ACT)",cat:"QASAS Career Program",tags:["QASAS","CP-20","ACT"],links:[{label:"ACT",url:"https://actnow.army.mil/communities/community/civilian-cp20"}],keywords:"qasas career program cp20 cp-20 quality assurance specialist ammunition surveillance act army career tracker"},
+  {id:"TP 27",title:"Technical Paper (TP) 27 — Explosive Safety Training",cat:"QASAS Career Program",tags:["explosive safety","training","DDESB","TP"],links:[{label:"DDESB",url:"https://ddesb.altess.army.mil/documents/TechnicalPapers.aspx"}],keywords:"explosive safety training technical paper tp 27 ddesb"},
+
+  // ── QUANTITY DISTANCE ──
+  {id:"DESR 6055.09",title:"The Defense Explosives Safety Regulation",cat:"Quantity Distance / Safety",tags:["explosives safety","DESR","DDESB"],links:[{label:"DDESB",url:"https://www.denix.osd.mil/ddes/home/"}],keywords:"defense explosives safety regulation desr 6055.09 quantity distance ddesb"},
+  {id:"DODD 6055.09E",title:"Explosives Safety Management (ESM)",cat:"Quantity Distance / Safety",tags:["explosives safety","DOD","ESM"],links:[{label:"ESD",url:"https://www.esd.whs.mil/Directives/issuances/"}],keywords:"explosives safety management esm dodd 6055.09e quantity distance"},
+  {id:"DA Pam 385-65",title:"Explosive and Chemical Site Plan Development and Submission",cat:"Quantity Distance / Safety",tags:["site plan","explosives","DA PAM"],links:[{label:"APD",url:"https://armypubs.army.mil/ProductMaps/PubForm/ActiveInactiveRescSearch.aspx"}],keywords:"explosive chemical site plan development submission da pam 385-65"},
+  {id:"ATP 4-35.1",title:"Ammunition and Explosive Handler Safety Techniques",cat:"Quantity Distance / Safety",tags:["handler safety","ATP"],links:[{label:"APD",url:"https://armypubs.army.mil/ProductMaps/PubForm/ActiveInactiveRescSearch.aspx"},{label:"Wiki",url:"https://www.milsuite.mil/wiki/Category:ATP_4-35.1"}],keywords:"ammunition explosive handler safety techniques atp 4-35.1"},
+
+  // ── REMOTE MUNITIONS ──
+  {id:"TM 43-0001-61",title:"Army Ammunition Data Sheets — Remote Munitions FSC 1346",cat:"Remote Munitions",tags:["remote munitions","FSC 1346","TM"],links:[{label:"ETM",url:"https://ent.ldac.army.mil/etmapp/#/etm/search"}],keywords:"remote munitions fsc 1346 data sheets tm 43-0001-61"},
+  {id:"TM 9-1230-781-13&P",title:"Manual for SPIDER M7 Munition Control Unit",cat:"Remote Munitions",tags:["SPIDER","M7","remote","TM"],links:[{label:"ETM",url:"https://ent.ldac.army.mil/etmapp/#/etm/search"}],keywords:"spider m7 munition control unit m332 m9 extended range tripline sensor tm 9-1230-781"},
+
+  // ── ROCKETS ──
+  {id:"TM 43-0001-30",title:"Army Ammunition Data Sheets for Rockets Systems, Rocket Fuzes, Rocket Motors FSC 1340",cat:"Rockets / Shoulder Launched",tags:["rockets","fuzes","data sheets","FSC 1340","TM"],links:[{label:"ETM",url:"https://ent.ldac.army.mil/etmapp/#/etm/search"}],keywords:"rockets systems fuzes motors data sheets fsc 1340 tm 43-0001-30"},
+  {id:"TM 9-1340-222-23",title:"Field Maintenance Manual for Rockets, Rocket Ammunition, and Rocket Components",cat:"Rockets / Shoulder Launched",tags:["rockets","field maintenance","TM"],links:[{label:"ETM",url:"https://ent.ldac.army.mil/etmapp/#/etm/search"}],keywords:"rockets rocket ammunition components field maintenance tm 9-1340-222-23"},
+  {id:"TM 9-1315-886-12",title:"Operator's and Unit Maintenance Manual for AT4 Launcher M136 84mm",cat:"Rockets / Shoulder Launched",tags:["AT4","M136","84mm","launcher","TM"],links:[{label:"ETM",url:"https://ent.ldac.army.mil/etmapp/#/etm/search"}],keywords:"at4 launcher cartridge 84mm m136 operator unit maintenance tm 9-1315-886-12"},
+  {id:"TM 9-1340-228-10",title:"Operator's Manual for 83MM Bunker Defeat Munition (BDM) M141",cat:"Rockets / Shoulder Launched",tags:["BDM","M141","83mm","launcher","TM"],links:[{label:"ETM",url:"https://ent.ldac.army.mil/etmapp/#/etm/search"}],keywords:"bunker defeat munition bdm m141 83mm hedp tm 9-1340-228-10"},
+
+  // ── SAFETY GENERAL ──
+  {id:"MIL-STD-882E",title:"System Safety",cat:"Safety",tags:["system safety","MIL-STD"],links:[{label:"ASSIST",url:"https://quicksearch.dla.mil/"}],keywords:"system safety mil-std-882e mishap risk management"},
+  {id:"UFC 3-340-02",title:"Structures to Resist the Effects of Accidental Explosions",cat:"Safety",tags:["structures","explosions","UFC"],links:[{label:"WBDG",url:"http://www.wbdg.org/ffc/dod/unified-facilities-criteria-ufc/ufc-3-340-02"}],keywords:"structures resist accidental explosions ufc 3-340-02"},
+  {id:"AMC-R 385-10",title:"U.S. Army Materiel Command Safety Program",cat:"Safety",tags:["AMC","safety program","AMC-R"],links:[{label:"AMC Portal",url:"https://hqamc.aep.army.mil/SitePages/Welcome.aspx"}],keywords:"army materiel command safety program amc-r 385-10 amc"},
+  {id:"AMC-R 700-107",title:"Preparation of SOP for Ammunition Operations",cat:"Safety",tags:["SOP","ammunition operations","AMC-R"],links:[{label:"AMC Portal",url:"https://hqamc.aep.army.mil/SitePages/Welcome.aspx"}],keywords:"preparation sop standing operating procedures ammunition operations amc-r 700-107"},
+  {id:"NAVSEA OP 5 V1",title:"Navy Ammunition and Explosives Safety Ashore (Vol 1)",cat:"Safety",tags:["Navy","explosives safety","NAVSEA"],links:[{label:"NOSSA",url:"https://nossa.dc3n.navy.mil/nrws3/Programs/AAETransportation/Library.aspx?ft=NAV"}],keywords:"navy ammunition explosives safety ashore navsea op 5 volume 1 nossa"},
+  {id:"AFMAN 91-201",title:"Air Force Explosives Safety Standards",cat:"Safety",tags:["Air Force","explosives safety","AFMAN"],links:[{label:"USAF Portal",url:"https://www.my.af.mil/ammoprod"}],keywords:"air force explosives safety standards afman 91-201"},
+
+  // ── SMALL ARMS ──
+  {id:"TM 43-0001-27 (SA)",title:"Army Ammunition Data Sheets for Small Arms Ammunition",cat:"Small Arms Ammunition",tags:["small arms","data sheets","TM"],links:[{label:"ETM",url:"https://ent.ldac.army.mil/etmapp/#/etm/search"}],keywords:"small arms ammunition data sheets tm 43-0001-27"},
+  {id:"MIL-STD-636",title:"Visual Inspection Standards for Small Arms Ammunition Through Caliber .50",cat:"Small Arms Ammunition",tags:["visual inspection","small arms","MIL-STD"],links:[{label:"ASSIST",url:"https://quicksearch.dla.mil/qsSearch.aspx"}],keywords:"visual inspection standards small arms ammunition caliber .50 mil-std-636"},
+  {id:"TM 9-1305-201-20&P",title:"Unit Maintenance Manual — Small Arms Ammunition to 30MM FSC 1305",cat:"Small Arms Ammunition",tags:["small arms","30mm","TM"],links:[{label:"ETM",url:"https://ent.ldac.army.mil/etmapp/#/etm/search"}],keywords:"unit maintenance small arms ammunition 30mm fsc 1305 tm 9-1305-201"},
+
+  // ── SPECIAL PACKAGING ──
+  {id:"SPIRES",title:"Special Packaging Instructions & Retrieval System (SPIRES)",cat:"Special Packaging",tags:["packaging","SPIRES","Air Force"],links:[{label:"SPIRES",url:"https://spires.cce.af.mil/"}],keywords:"special packaging instructions retrieval system spires"},
+  {id:"MIL-STD-2073-1E",title:"Standard Practice for Military Packaging",cat:"Special Packaging",tags:["military packaging","MIL-STD"],links:[{label:"ASSIST",url:"https://quicksearch.dla.mil/qsSearch.aspx"}],keywords:"standard practice military packaging mil-std-2073-1e"},
+
+  // ── STOCKPILE RELIABILITY ──
+  {id:"AR 702-6",title:"Ammunition Stockpile Reliability Program (ASRP)",cat:"Stockpile Reliability",tags:["ASRP","stockpile","AR"],links:[{label:"APD",url:"https://armypubs.army.mil/ProductMaps/PubForm/ActiveInactiveRescSearch.aspx"}],keywords:"ammunition stockpile reliability program asrp ar 702-6"},
+  {id:"JMCR 702-2",title:"Inspection of Supplies and Equipment — Ammunition Surveillance Procedures for JMC Organizations",cat:"Stockpile Reliability",tags:["JMC","surveillance","inspection"],links:[{label:"JMC",url:"https://jmc.aep.army.mil/g6/IMK/PolRecMan/Regs/Forms/AllItems.aspx"}],keywords:"jmc inspection surveillance procedures organizations jmcr 702-2"},
+
+  // ── SUSPENSIONS / RESTRICTIONS ──
+  {id:"TB 9-1300-385 (Notices)",title:"Suspensions and Restrictions — NARs/AINs from MHP Notices",cat:"Suspensions / Restrictions",tags:["suspensions","NARs","AINs","MHP"],links:[{label:"MHP",url:"https://mhp.redstone.army.mil/MhpMain.aspx"}],keywords:"suspensions restrictions nars ains tb 9-1300-385 mhp notices ammo"},
+  {id:"CMRS (USAF)",title:"USAF Conventional Munitions Suspended or Restricted (CMRS)",cat:"Suspensions / Restrictions",tags:["Air Force","CMRS","suspended","restricted"],links:[{label:"CMRS",url:"https://www.my.af.mil/ammoprod/wm/CMRS/Safety_top.aspx"}],keywords:"usaf air force conventional munitions suspended restricted cmrs"},
+
+  // ── TRAINING ──
+  {id:"AMC-R 350-4",title:"Training and Certification Program for Personnel Working in Ammunition Operations",cat:"Training",tags:["training","certification","AMC-R"],links:[{label:"AMC Portal",url:"https://hqamc.aep.army.mil/SitePages/Welcome.aspx"}],keywords:"training certification personnel ammunition operations amc-r 350-4"},
+  {id:"DAC Training",title:"Defense Ammunition Center (DAC) Training Course Catalog",cat:"Training",tags:["DAC","training","courses"],links:[{label:"DAC",url:"http://www.dactces.org/"}],keywords:"defense ammunition center training course catalog dac dactces"},
+  {id:"ATRRS",title:"Army Training Requirements & Resources System — Online Course Catalog",cat:"Training",tags:["ATRRS","training","courses"],links:[{label:"ATRRS",url:"https://www.atrrs.army.mil/channels/aitas/logon.asp"}],keywords:"army training requirements resources system atrrs course catalog cac"},
+
+  // ── TRANSPORTATION ──
+  {id:"DTR 4500.9-R",title:"Defense Transportation Regulation",cat:"Transportation",tags:["transportation","DTR","DOD"],links:[{label:"DTR",url:"https://www.ustranscom.mil/dtr/index.cfm"}],keywords:"defense transportation regulation dtr 4500.9-r ustranscom"},
+  {id:"TM 38-250",title:"Preparing Hazardous Materials for Military Air Shipments",cat:"Transportation",tags:["hazmat","air shipment","TM"],links:[{label:"ETM",url:"https://ent.ldac.army.mil/etmapp/#/etm/search"}],keywords:"preparing hazardous materials military air shipments tm 38-250"},
+  {id:"MIL-STD-1320D",title:"Designing Unit Loads, Truck/Railcar/Container Loads for Ammunition and Explosives",cat:"Transportation",tags:["unit loads","container","MIL-STD"],links:[{label:"ASSIST",url:"https://quicksearch.dla.mil/"}],keywords:"designing unit loads truck railcar container ammunition explosives mil-std-1320d"},
+  {id:"MIL-HDBK-138B",title:"Container Inspection Handbook for Commercial and Military Intermodal Containers",cat:"Transportation",tags:["container inspection","MILVAN","MIL-HDBK"],links:[{label:"ASSIST",url:"https://quicksearch.dla.mil/"}],keywords:"container inspection handbook commercial military intermodal milvan mil-hdbk-138b"},
+  {id:"49 CFR 171-177",title:"Title 49 CFR — Hazardous Materials Transportation Regulations",cat:"Transportation",tags:["CFR","hazmat","transportation","49 CFR"],links:[{label:"eCFR",url:"http://www.ecfr.gov"}],keywords:"title 49 cfr hazardous materials transportation regulations 171 172 173 174 175 176 177"},
+  {id:"DD Form 626",title:"Motor Vehicle Inspection (Transporting Hazardous Materials)",cat:"Transportation",tags:["motor vehicle","inspection","DD Form"],links:[{label:"ESD",url:"https://www.esd.whs.mil/Directives/issuances/dodm"}],keywords:"motor vehicle inspection transporting hazardous materials dd form 626"},
+
+  // ── QUALITY SYSTEMS ──
+  {id:"MIL-STD-1916",title:"DoD Preferred Methods for Acceptance of Product",cat:"Quality Systems",tags:["quality","acceptance","MIL-STD"],links:[{label:"ASSIST",url:"https://quicksearch.dla.mil/qsSearch.aspx"}],keywords:"dod preferred methods acceptance product mil-std-1916 quality"},
+  {id:"ISO 9000",title:"Quality Management (ISO 9000 Series)",cat:"Quality Systems",tags:["ISO","quality management","ISO 9000"],links:[{label:"IHS",url:"https://login.ihserc.com/cgi-bin/ihslogin?username=materiel09command&password=IHS2010"}],keywords:"iso 9000 quality management system series"},
+  {id:"AR 702-11",title:"Army Quality Program",cat:"Quality Systems",tags:["quality program","AR"],links:[{label:"APD",url:"https://armypubs.army.mil/ProductMaps/PubForm/ActiveInactiveRescSearch.aspx"}],keywords:"army quality program ar 702-11"},
+
+  // ── DRAWINGS ──
+  {id:"AEP PLM",title:"Army Ammunition Engineering Drawings — Product Lifecycle Management (PLM) at AEP",cat:"Drawings",tags:["drawings","PLM","AEP","engineering"],links:[{label:"AEP",url:"https://aepportal.pica.army.mil/"}],keywords:"ammunition engineering drawings product lifecycle management plm aep portal end item component packaging"},
+  {id:"CAPULDI",title:"CAPULDI — Ammunition Storage and Construction Drawing Index",cat:"Drawings",tags:["CAPULDI","storage drawings","construction"],links:[{label:"COP",url:"https://www.dau.edu/cop/ammo/Pages/Default.aspx"}],keywords:"capuldi ammunition storage outloading drawings index construction cop munitions explosives safety"},
+
+  // ── HELPFUL WEBSITES ──
+  {id:"MHP",title:"Munitions History Program (MHP) — One-Stop for Notices, JHCS, ASRP, WARP, ADC",cat:"Key Websites",tags:["MHP","munitions","history","online tool"],links:[{label:"MHP",url:"https://mhp.redstone.army.mil/MhpMain.aspx"}],keywords:"munitions history program mhp online notices jhcs asrp warp adc ammunition data"},
+  {id:"TAMIS",title:"Total Ammunition Management Information System (TAMIS)",cat:"Key Websites",tags:["TAMIS","ammunition management","IT system"],links:[{label:"TAMIS",url:"https://tamis.army.mil/#/default"},{label:"Wiki",url:"https://www.milsuite.mil/wiki/TAMIS-Total_Ammunition_Management_Information_System"}],keywords:"total ammunition management information system tamis"},
+  {id:"MIDAS",title:"Munitions Items Disposition Action System (MIDAS)",cat:"Key Websites",tags:["MIDAS","disposition","IT system"],links:[{label:"MIDAS",url:"https://midas.army.mil/default.aspx"}],keywords:"munitions items disposition action system midas environmental"},
+  {id:"ASSIST/DODISS",title:"ASSIST — Defense Specifications and Standards Search",cat:"Key Websites",tags:["ASSIST","DLA","MIL-STD search"],links:[{label:"ASSIST",url:"https://quicksearch.dla.mil/qsSearch.aspx"}],keywords:"assist defense federal specifications standards dodiss search dla quicksearch mil-std milspec"},
+  {id:"APD",title:"Army Publishing Directorate — Publication and Forms Search",cat:"Key Websites",tags:["APD","publications","forms"],links:[{label:"APD",url:"https://armypubs.army.mil/ProductMaps/PubForm/ActiveInactiveRescSearch.aspx"}],keywords:"army publishing directorate apd publications forms search ar da pam atp fm"},
+  {id:"ETM/AESIP",title:"Electronic Technical Manuals — AESIP Portal Login Required",cat:"Key Websites",tags:["ETM","AESIP","technical manuals","TM"],links:[{label:"ETM",url:"https://ent.ldac.army.mil/etmapp/#/etm/search"},{label:"AESIP",url:"https://www.aesip.army.mil/irj/portal"}],keywords:"electronic technical manuals etm aesip army enterprise portal login tm tb sb restricted distribution"},
+  {id:"NLL",title:"Naval Logistics Library (NLL) — Navy Publications",cat:"Key Websites",tags:["Navy","NLL","publications"],links:[{label:"NLL",url:"https://nll.navsup.navy.mil/"}],keywords:"naval logistics library nll navy publications navsup"},
+  {id:"NLAC",title:"National Level Ammunition Capability (NLAC) — Total Asset Visibility",cat:"Key Websites",tags:["NLAC","asset visibility","IT system"],links:[{label:"NLAC",url:"https://nlac.army.mil/"}],keywords:"national level ammunition capability nlac total asset visibility decision support dod"},
+  {id:"FedMall/FEDLOG",title:"FedMall / FEDLOG — Federal Logistics Data",cat:"Key Websites",tags:["FEDLOG","FedMall","DLA","logistics data"],links:[{label:"FedMall",url:"https://www.dla.mil/Info/FedMall"}],keywords:"fedlog fedmall federal logistics data dla supply catalog haystack gold nsn"},
+  {id:"IHS Markit",title:"IHS Markit — AMC Enterprise Commercial Standards (NFPA, ISO, ANSI, etc.)",cat:"Key Websites",tags:["IHS","commercial standards","NFPA","ISO"],links:[{label:"IHS",url:"https://login.ihserc.com/cgi-bin/ihslogin?username=materiel09command&password=IHS2010"}],keywords:"ihs markit amc enterprise commercial standards nfpa 780 iso 10012 ansi free access"},
+];
+
+// ── QUICK SEARCH TAGS ──
+const QUICK_TAGS = ["Small Arms","Artillery","Missiles","Grenades","Safety","EOD","Storage","Transport","Chemical","QASAS","Surveillance","Demolition","Pyrotechnics","DEMIL","Rockets"];
+
+let currentCategory = 'all';
+let currentSearch = '';
+
+function getDocType(id) {
+  if(/^AR\s/i.test(id)) return {cls:'type-ar',label:'AR'};
+  if(/^TM\s|^TM\s*9/i.test(id)) return {cls:'type-tm',label:'TM'};
+  if(/^DA\s/i.test(id) || /^DA PAM/i.test(id)) return {cls:'type-da',label:'DA'};
+  if(/^DOD|^DoD|^DODI|^DODD|^DoDM/i.test(id)) return {cls:'type-dod',label:'DoD'};
+  if(/^MIL-/i.test(id)) return {cls:'type-mil',label:'MIL'};
+  if(/^SB\s/i.test(id)) return {cls:'type-sb',label:'SB'};
+  if(/^AMC/i.test(id)) return {cls:'type-amc',label:'AMC'};
+  if(/^ATP\s|^TC\s|^FM\s|^ADP\s/i.test(id)) return {cls:'type-ar',label:'ATP/FM'};
+  if(/^TB\s/i.test(id)) return {cls:'type-da',label:'TB'};
+  return {cls:'type-other',label:'REF'};
+}
+
+function highlight(text, query) {
+  if(!query) return text;
+  const escaped = query.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+  return text.replace(new RegExp(`(${escaped})`, 'gi'), '<mark>$1</mark>');
+}
+
+function buildSidebar() {
+  const cats = {};
+  DATA.forEach(d => { cats[d.cat] = (cats[d.cat]||0)+1; });
+  const sorted = Object.entries(cats).sort((a,b)=>a[0].localeCompare(b[0]));
+  document.getElementById('count-all').textContent = DATA.length;
+  document.getElementById('stat-total').textContent = DATA.length;
+  document.getElementById('stat-cats').textContent = sorted.length;
+  let html = '';
+  sorted.forEach(([cat,cnt]) => {
+    const safe = cat.replace(/'/g,"\\'");
+    html += `<button class="cat-btn" onclick="filterCategory('${safe}')" id="cat-${safe.replace(/\s+/g,'-')}">${cat} <span class="cat-count">${cnt}</span></button>`;
+  });
+  document.getElementById('cat-list').innerHTML = html;
+
+  // Type filters
+  const types = ['AR','TM','DA','DoD','MIL','SB','AMC','ATP/FM','TB','REF'];
+  const typeColors = {AR:'green',TM:'blue',DA:'amber',DoD:'red',MIL:'mil','SB':'sb',AMC:'amc','ATP/FM':'green',TB:'da',REF:'other'};
+  document.getElementById('type-filters').innerHTML = ''; // leave empty for now
+}
+
+function buildQuickTags() {
+  const c = document.getElementById('quickTags');
+  QUICK_TAGS.forEach(t => {
+    const span = document.createElement('span');
+    span.className = 'search-tag';
+    span.textContent = t;
+    span.onclick = () => {
+      document.getElementById('searchInput').value = t;
+      onSearch();
+    };
+    c.appendChild(span);
+  });
+}
+
+function filterCategory(cat) {
+  currentCategory = cat;
+  document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('active'));
+  const id = cat === 'all' ? 'cat-all' : `cat-${cat.replace(/\s+/g,'-')}`;
+  const btn = document.getElementById(id);
+  if(btn) btn.classList.add('active');
+  render();
+}
+
+function onSearch() {
+  currentSearch = document.getElementById('searchInput').value.trim().toLowerCase();
+  document.getElementById('clearBtn').classList.toggle('visible', currentSearch.length > 0);
+  currentCategory = 'all';
+  document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('cat-all').classList.add('active');
+  render();
+}
+
+function clearSearch() {
+  document.getElementById('searchInput').value = '';
+  currentSearch = '';
+  document.getElementById('clearBtn').classList.remove('visible');
+  render();
+}
+
+function scoreItem(item, query) {
+  if(!query) return 1;
+  const q = query.toLowerCase();
+  const inId = item.id.toLowerCase().includes(q) ? 3 : 0;
+  const inTitle = item.title.toLowerCase().includes(q) ? 2 : 0;
+  const inKeywords = item.keywords.toLowerCase().includes(q) ? 1 : 0;
+  const inTags = item.tags.some(t => t.toLowerCase().includes(q)) ? 2 : 0;
+  const inCat = item.cat.toLowerCase().includes(q) ? 1 : 0;
+  return inId + inTitle + inKeywords + inTags + inCat;
+}
+
+function render() {
+  const q = currentSearch;
+  let filtered = DATA.filter(item => {
+    const catMatch = currentCategory === 'all' || item.cat === currentCategory;
+    const scoreMatch = !q || scoreItem(item, q) > 0;
+    return catMatch && scoreMatch;
+  });
+
+  if(q) filtered.sort((a,b) => scoreItem(b,q) - scoreItem(a,q));
+
+  document.getElementById('stat-showing').textContent = filtered.length;
+
+  const meta = document.getElementById('searchMeta');
+  if(q) {
+    meta.innerHTML = `<span class="result-count">${filtered.length} result${filtered.length!==1?'s':''}</span> for "<strong style="color:var(--amber)">${q}</strong>"`;
+  } else {
+    meta.innerHTML = '';
+  }
+
+  const container = document.getElementById('results');
+  if(filtered.length === 0) {
+    container.innerHTML = `<div class="no-results"><div class="icon">⊘</div><h3>No references found</h3><p>Try a different keyword or clear the search to browse all categories.</p></div>`;
+    return;
+  }
+
+  if(q || currentCategory !== 'all') {
+    // Flat list when searching
+    let html = '<div class="ref-grid">';
+    filtered.forEach(item => {
+      html += renderCard(item, q);
+    });
+    html += '</div>';
+    container.innerHTML = html;
+  } else {
+    // Grouped by category
+    const groups = {};
+    filtered.forEach(item => {
+      if(!groups[item.cat]) groups[item.cat] = [];
+      groups[item.cat].push(item);
+    });
+    let html = '';
+    Object.keys(groups).sort().forEach(cat => {
+      html += `<div class="group-section">
+        <div class="category-header">
+          <span class="category-title">${cat}</span>
+          <div class="category-divider"></div>
+          <span class="category-tag">${groups[cat].length} ref${groups[cat].length!==1?'s':''}</span>
+        </div>
+        <div class="ref-grid">`;
+      groups[cat].forEach(item => { html += renderCard(item, q); });
+      html += '</div></div>';
+    });
+    container.innerHTML = html;
+  }
+}
+
+function renderCard(item, q) {
+  const {cls, label} = getDocType(item.id);
+  const titleHL = highlight(item.title, q);
+  const idHL = highlight(item.id, q);
+  const tagsHtml = item.tags.slice(0,3).map(t => `<span class="ref-tag">${t}</span>`).join('');
+  const linksHtml = item.links.map(l => `<a class="ref-link" href="${l.url}" target="_blank" rel="noopener">${l.label}</a>`).join('');
+  return `
+    <div class="ref-card">
+      <div class="ref-id">
+        ${idHL}
+        <span class="type-badge ${cls}">${label}</span>
+      </div>
+      <div class="ref-title">${titleHL}</div>
+      <div class="ref-footer">
+        <div class="ref-tags">${tagsHtml}</div>
+        <div class="ref-links">${linksHtml}</div>
+      </div>
+    </div>`;
+}
+
+// INIT
+buildSidebar();
+buildQuickTags();
+render();
+
+document.getElementById('searchInput').addEventListener('input', onSearch);
+document.getElementById('searchInput').addEventListener('keydown', e => {
+  if(e.key === 'Escape') clearSearch();
+});
+</script>
+</body>
+</html>
